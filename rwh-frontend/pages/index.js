@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
-//import "../styles/global.css"; 
 
 export default function Home() {
   const router = useRouter();
   const [form, setForm] = useState({
     roofArea: "",
     roofType: "Flat",
+    roofAngle: 0,
     location: "",
-    photo: null,
   });
 
   const handleChange = (e) => {
@@ -19,7 +18,12 @@ export default function Home() {
     e.preventDefault();
     router.push({
       pathname: "/results",
-      query: { ...form, roofArea: Number(form.roofArea) },
+      query: {
+        roofArea: Number(form.roofArea),
+        roofType: form.roofType,
+        roofAngle: form.roofType === "Sloped" ? Number(form.roofAngle) : 0,
+        location: form.location,
+      },
     });
   };
 
@@ -38,14 +42,23 @@ export default function Home() {
         />
 
         <label>Roof Type</label>
-        <select
-          name="roofType"
-          value={form.roofType}
-          onChange={handleChange}
-        >
+        <select name="roofType" value={form.roofType} onChange={handleChange}>
           <option>Flat</option>
           <option>Sloped</option>
         </select>
+
+        {form.roofType === "Sloped" && (
+          <>
+            <label>Slope Angle (°)</label>
+            <input
+              type="number"
+              name="roofAngle"
+              value={form.roofAngle}
+              onChange={handleChange}
+              required
+            />
+          </>
+        )}
 
         <label>Location (City / Lat,Long)</label>
         <input
